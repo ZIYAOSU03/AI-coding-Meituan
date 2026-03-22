@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindVault · 个人知识库</title>
+<style>
+:root {
+  --primary: #6366f1;
+  --primary-light: #818cf8;
+  --primary-dark: #4f46e5;
+  --secondary: #8b5cf6;
+  --accent: #06b6d4;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --bg: #f0f2ff;
+  --surface: #ffffff;
+  --surface2: #f8f9ff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-2: #64748b;
+  --text-3: #94a3b8;
+  --shadow: 0 4px 6px -1px rgba(99,102,241,.1),0 2px 4px -1px rgba(99,102,241,.06);
+  --shadow-lg: 0 20px 25px -5px rgba(99,102,241,.12),0 10px 10px -5px rgba(99,102,241,.06);
+  --radius: 14px;
+  --sidebar-w: 240px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+
+/* ── Sidebar ── */
+.sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;box-shadow:var(--shadow)}
+.logo{padding:22px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.logo-text{font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:10px;color:var(--text-3);font-weight:500;margin-top:1px}
+.nav-section{padding:16px 12px;flex:1;overflow-y:auto}
+.nav-label{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;padding:0 8px;margin-bottom:6px;margin-top:12px}
+.nav-label:first-child{margin-top:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:all .2s;color:var(--text-2);font-size:14px;font-weight:500;margin-bottom:2px;user-select:none}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,rgba(99,102,241,.14),rgba(139,92,246,.08));color:var(--primary);font-weight:600}
+.nav-item .icon{font-size:17px;width:22px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--primary);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700}
+.nav-badge.warn{background:var(--warning)}
+.sidebar-footer{padding:14px;border-top:1px solid var(--border)}
+.add-btn{width:100%;padding:12px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;box-shadow:0 4px 15px rgba(99,102,241,.38)}
+.add-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.5)}
+
+/* ── Main ── */
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;padding:28px 32px}
+.page-header{margin-bottom:24px}
+.page-title{font-size:26px;font-weight:800;color:var(--text);margin-bottom:4px}
+.page-subtitle{font-size:13px;color:var(--text-2)}
+
+/* ── Stats Row ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--surface);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;border:1px solid transparent;transition:all .2s;cursor:default}
+.stat-card:hover{border-color:rgba(99,102,241,.2);transform:translateY(-2px)}
+.stat-card .stat-icon{font-size:26px}
+.stat-card .stat-value{font-size:30px;font-weight:800;color:var(--text);line-height:1}
+.stat-card .stat-label{font-size:12px;color:var(--text-2);font-weight:500}
+
+/* ── Highlight Banner ── */
+.review-banner{background:linear-gradient(135deg,#312e81,#4c1d95,#1e1b4b);border-radius:var(--radius);padding:20px 24px;margin-bottom:22px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.review-banner::after{content:'🔄';position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:56px;opacity:.12}
+.review-banner:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,70,229,.4)}
+.review-banner .rb-label{font-size:12px;opacity:.65;color:#fff;margin-bottom:3px;font-weight:600}
+.review-banner .rb-title{font-size:20px;font-weight:800;color:#fff;margin-bottom:3px}
+.review-banner .rb-sub{font-size:13px;opacity:.75;color:#fff}
+
+/* ── Toolbar ── */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-box{flex:1;min-width:200px;position:relative}
+.search-box input{width:100%;padding:10px 16px 10px 40px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;background:var(--surface);color:var(--text);outline:none;transition:all .2s}
+.search-box input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:15px;pointer-events:none}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{padding:7px 13px;border:1.5px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.fchip:hover,.fchip.active{border-color:var(--primary);color:var(--primary);background:rgba(99,102,241,.07)}
+.view-toggle{display:flex;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;flex-shrink:0}
+.view-toggle button{padding:7px 11px;border:none;background:var(--surface);cursor:pointer;color:var(--text-3);transition:all .2s;font-size:16px}
+.view-toggle button.active{background:var(--primary);color:#fff}
+
+/* ── Tag filter row ── */
+.tag-filter-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.tfc{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;border:1.5px solid transparent;user-select:none}
+.tfc.sel{border-color:currentColor!important}
+
+/* ── Cards ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:14px}
+.cards-list{display:flex;flex-direction:column;gap:10px}
+.k-card{background:var(--surface);border-radius:var(--radius);padding:18px 18px 14px;box-shadow:var(--shadow);cursor:pointer;transition:all .25s;border:1.5px solid transparent;position:relative;overflow:hidden}
+.k-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%}
+.k-card[data-type=note]::before{background:var(--primary)}
+.k-card[data-type=link]::before{background:var(--accent)}
+.k-card[data-type=quote]::before{background:var(--warning)}
+.k-card[data-type=idea]::before{background:var(--success)}
+.k-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:rgba(99,102,241,.22)}
+.k-card-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:9px}
+.k-card-type{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--text-3)}
+.k-card-acts{display:flex;gap:2px;opacity:0;transition:opacity .2s}
+.k-card:hover .k-card-acts{opacity:1}
+.k-act{padding:4px 7px;border-radius:6px;border:none;background:transparent;color:var(--text-3);cursor:pointer;font-size:13px;transition:all .2s}
+.k-act:hover{background:var(--bg);color:var(--text)}
+.k-card-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:7px;line-height:1.4}
+.k-card-content{font-size:12px;color:var(--text-2);line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.k-card-link{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--accent);margin-top:7px;text-decoration:none;word-break:break-all}
+.k-card-ftr{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.k-tags{display:flex;gap:4px;flex-wrap:wrap}
+.k-tag{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.k-date{font-size:11px;color:var(--text-3)}
+.due-badge{position:absolute;top:10px;right:10px;background:var(--warning);color:#fff;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:700}
+.capsule-badge{position:absolute;top:10px;right:10px;background:#312e81;color:#c4b5fd;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:700}
+
+/* ── Empty State ── */
+.empty-state{text-align:center;padding:80px 40px;color:var(--text-3)}
+.empty-icon{font-size:60px;margin-bottom:14px;opacity:.5}
+.empty-state h3{font-size:17px;color:var(--text-2);margin-bottom:6px}
+.empty-state p{font-size:13px}
+
+/* ── Modal ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,15,30,.55);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:18px;padding:28px;width:560px;max-width:93vw;max-height:90vh;overflow-y:auto;box-shadow:0 30px 60px rgba(0,0,0,.22);animation:slideUp .28s ease}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-title{font-size:17px;font-weight:800}
+.modal-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-3);padding:5px 8px;border-radius:7px;transition:all .2s;line-height:1}
+.modal-close:hover{background:var(--bg);color:var(--text)}
+
+/* ── Form ── */
+.fg{margin-bottom:16px}
+.fl{display:block;font-size:12px;font-weight:700;color:var(--text);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.fi,.ft,.fs{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;color:var(--text);background:var(--surface);outline:none;transition:all .2s;font-family:inherit}
+.fi:focus,.ft:focus,.fs:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+.ft{min-height:100px;resize:vertical;line-height:1.6}
+.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.t-opt{padding:10px 6px;border:1.5px solid var(--border);border-radius:9px;text-align:center;cursor:pointer;transition:all .2s;font-size:12px;font-weight:600;color:var(--text-2)}
+.t-opt .te{font-size:22px;display:block;margin-bottom:3px}
+.t-opt.sel{border-color:var(--primary);background:rgba(99,102,241,.09);color:var(--primary)}
+.tag-wrap{display:flex;flex-wrap:wrap;gap:5px;padding:7px 10px;border:1.5px solid var(--border);border-radius:9px;min-height:42px;cursor:text;transition:all .2s}
+.tag-wrap:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+.tag-wrap input{border:none;outline:none;font-size:13px;flex:1;min-width:80px;background:transparent;color:var(--text)}
+.t-pill{display:flex;align-items:center;gap:3px;padding:2px 9px 2px 10px;background:rgba(99,102,241,.12);color:var(--primary);border-radius:12px;font-size:12px;font-weight:600}
+.t-pill button{border:none;background:none;cursor:pointer;color:var(--primary);padding:0;font-size:15px;line-height:1;margin-top:1px}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:22px}
+.btn{padding:10px 20px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;border:none}
+.btn-ghost{background:transparent;color:var(--text-2);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--bg)}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.38)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(99,102,241,.48)}
+.btn-danger{background:var(--danger);color:#fff}
+.checkbox-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);cursor:pointer;user-select:none}
+.checkbox-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--primary);cursor:pointer}
+
+/* ── Review ── */
+.review-wrap{max-width:620px;margin:0 auto}
+.rev-prog{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.prog-bar{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:4px;transition:width .5s ease}
+.rev-card{background:var(--surface);border-radius:22px;padding:40px 36px;box-shadow:var(--shadow-lg);text-align:center;margin-bottom:22px;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:all .35s}
+.rev-type-icon{font-size:42px;margin-bottom:10px}
+.rev-type-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;padding:3px 10px;border-radius:6px}
+.rev-title{font-size:22px;font-weight:800;margin-bottom:12px;color:var(--text)}
+.rev-content{font-size:15px;color:var(--text-2);line-height:1.75;max-width:500px}
+.rev-tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.rev-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.rbtn{padding:12px 26px;border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;border:none}
+.rbtn:hover{transform:translateY(-2px)}
+.rbtn-skip{background:var(--bg);color:var(--text-2)}
+.rbtn-hard{background:linear-gradient(135deg,var(--warning),#fbbf24);color:#fff;box-shadow:0 4px 14px rgba(245,158,11,.35)}
+.rbtn-good{background:linear-gradient(135deg,var(--success),#34d399);color:#fff;box-shadow:0 4px 14px rgba(16,185,129,.35)}
+.rev-complete{text-align:center;padding:60px 20px}
+
+/* ── Stats ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sw{background:var(--surface);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.sw-title{font-size:13px;font-weight:700;color:var(--text-2);margin-bottom:16px;display:flex;align-items:center;gap:6px}
+.heatmap{display:flex;gap:3px;flex-wrap:wrap}
+.hm-cell{width:12px;height:12px;border-radius:2px;background:var(--border);transition:all .2s;cursor:default}
+.hm-cell:hover{transform:scale(1.4)}
+.hm-cell.l1{background:rgba(99,102,241,.22)}
+.hm-cell.l2{background:rgba(99,102,241,.48)}
+.hm-cell.l3{background:rgba(99,102,241,.72)}
+.hm-cell.l4{background:var(--primary)}
+.donut-wrap{display:flex;align-items:center;gap:20px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);margin-bottom:8px}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ── Graph ── */
+#graphCanvas{width:100%;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);display:block;cursor:pointer}
+.graph-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.gl-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)}
+
+/* ── Detail Modal ── */
+.detail-content{font-size:14px;color:var(--text-2);line-height:1.85;white-space:pre-wrap;word-break:break-word}
+.detail-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid var(--border)}
+.dm-item{font-size:12px;color:var(--text-3)}
+.dm-item strong{color:var(--text-2);display:block;font-size:13px;margin-bottom:1px}
+.related-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.rel-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-radius:9px;cursor:pointer;font-size:13px;transition:all .2s;border:1.5px solid transparent}
+.rel-item:hover{border-color:rgba(99,102,241,.2);background:rgba(99,102,241,.05)}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:12px 20px;border-radius:11px;font-size:14px;font-weight:600;z-index:9999;transform:translateY(100px);opacity:0;transition:all .3s;box-shadow:var(--shadow-lg)}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ── Capsule Card ── */
+.capsule-promo{background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;position:relative;overflow:hidden}
+.capsule-promo::after{content:'⏰';position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:56px;opacity:.12}
+.capsule-promo .cp-label{font-size:12px;opacity:.6;color:#fff;font-weight:600;margin-bottom:3px}
+.capsule-promo .cp-title{font-size:18px;font-weight:800;color:#fff;margin-bottom:3px}
+.capsule-promo .cp-sub{font-size:13px;opacity:.7;color:#fff}
+
+/* ── Section title ── */
+.sec-title{font-size:14px;font-weight:800;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .sidebar{width:58px}
+  .logo-text,.logo-sub,.nav-item span:not(.icon),.nav-label,.nav-badge{display:none}
+  .logo{padding:16px 10px;justify-content:center}
+  .logo-icon{width:36px;height:36px}
+  .nav-item{justify-content:center;padding:12px 8px}
+  .nav-section{padding:10px 6px}
+  .sidebar-footer{padding:8px}
+  .add-btn span:last-child{display:none}
+  .add-btn{padding:12px;justify-content:center}
+  .main{margin-left:58px;padding:16px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .stats-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== SIDEBAR ===================== -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🧠</div>
+    <div>
+      <div class="logo-text">MindVault</div>
+      <div class="logo-sub">个人知识库</div>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">核心功能</div>
+    <div class="nav-item active" data-page="home" onclick="navigate('home')">
+      <span class="icon">🏠</span><span>知识首页</span>
+      <span class="nav-badge" id="totalBadge">0</span>
+    </div>
+    <div class="nav-item" data-page="search" onclick="navigate('search')">
+      <span class="icon">🔍</span><span>搜索知识</span>
+    </div>
+    <div class="nav-item" data-page="review" onclick="navigate('review')">
+      <span class="icon">🔄</span><span>知识回顾</span>
+      <span class="nav-badge warn" id="reviewBadge">0</span>
+    </div>
+    <div class="nav-label">探索</div>
+    <div class="nav-item" data-page="graph" onclick="navigate('graph')">
+      <span class="icon">🌐</span><span>知识图谱</span>
+    </div>
+    <div class="nav-item" data-page="stats" onclick="navigate('stats')">
+      <span class="icon">📊</span><span>学习统计</span>
+    </div>
+    <div class="nav-item" data-page="capsule" onclick="navigate('capsule')">
+      <span class="icon">⏰</span><span>知识胶囊</span>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <button class="add-btn" onclick="openAddModal()">
+      <span>＋</span><span>新增知识</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ===================== MAIN ===================== -->
+<main class="main" id="mainContent"></main>
+
+<!-- ===================== ADD/EDIT MODAL ===================== -->
+<div class="modal-overlay" id="editModal" onclick="handleModalBg(event,'editModal')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="modalTitle">✨ 新增知识</span>
+      <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+    </div>
+
+    <div class="fg">
+      <label class="fl">知识类型</label>
+      <div class="type-grid">
+        <div class="t-opt sel" data-type="note" onclick="selectType('note')"><span class="te">📝</span>笔记</div>
+        <div class="t-opt" data-type="link" onclick="selectType('link')"><span class="te">🔗</span>链接</div>
+        <div class="t-opt" data-type="quote" onclick="selectType('quote')"><span class="te">💬</span>摘录</div>
+        <div class="t-opt" data-type="idea" onclick="selectType('idea')"><span class="te">💡</span>想法</div>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="fl">标题 <span style="color:var(--danger)">*</span></label>
+      <input class="fi" id="itemTitle" placeholder="给这条知识起个简洁的标题…">
+    </div>
+    <div class="fg">
+      <label class="fl">内容</label>
+      <textarea class="ft" id="itemContent" placeholder="记录详细内容、想法或摘录…"></textarea>
+    </div>
+    <div class="fg" id="linkGroup" style="display:none">
+      <label class="fl">来源链接</label>
+      <input class="fi" type="url" id="itemLink" placeholder="https://…">
+    </div>
+    <div class="fg">
+      <label class="fl">标签</label>
+      <div class="tag-wrap" id="tagWrap" onclick="document.getElementById('tagInput').focus()">
+        <input id="tagInput" placeholder="输入标签后按回车…" onkeydown="handleTagInput(event)">
+      </div>
+    </div>
+    <div class="fg">
+      <label class="checkbox-row">
+        <input type="checkbox" id="capsuleMode" onchange="toggleCapsule()">
+        设为知识胶囊（选择解锁日期，到期才可查看）
+      </label>
+      <div id="capsuleOptions" style="display:none;margin-top:8px">
+        <input class="fi" type="date" id="capsuleDate">
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('editModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveItem()">保存知识 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DETAIL MODAL ===================== -->
+<div class="modal-overlay" id="detailModal" onclick="handleModalBg(event,'detailModal')">
+  <div class="modal" style="width:680px">
+    <div class="modal-hdr">
+      <span class="modal-title" id="detailTitle"></span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-ghost" id="detailEditBtn" style="padding:7px 16px;font-size:13px">✏️ 编辑</button>
+        <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+      </div>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===================== SCRIPT ===================== -->
+<script>
+// ─────────────────────────────────────────────
+// CONFIG
+// ─────────────────────────────────────────────
+const TYPE = {
+  note:  { emoji:'📝', label:'笔记',  color:'#6366f1', bg:'rgba(99,102,241,.1)'  },
+  link:  { emoji:'🔗', label:'链接',  color:'#06b6d4', bg:'rgba(6,182,212,.1)'   },
+  quote: { emoji:'💬', label:'摘录',  color:'#f59e0b', bg:'rgba(245,158,11,.1)'  },
+  idea:  { emoji:'💡', label:'想法',  color:'#10b981', bg:'rgba(16,185,129,.1)'  },
+};
+const TAG_COLORS = [
+  {color:'#6366f1',bg:'rgba(99,102,241,.1)'},
+  {color:'#06b6d4',bg:'rgba(6,182,212,.1)'},
+  {color:'#f59e0b',bg:'rgba(245,158,11,.1)'},
+  {color:'#10b981',bg:'rgba(16,185,129,.1)'},
+  {color:'#ec4899',bg:'rgba(236,72,153,.1)'},
+  {color:'#8b5cf6',bg:'rgba(139,92,246,.1)'},
+  {color:'#ef4444',bg:'rgba(239,68,68,.1)'},
+  {color:'#0ea5e9',bg:'rgba(14,165,233,.1)'},
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let S = {
+  items: [],
+  page: 'home',
+  q: '',
+  selTags: [],
+  typeFilter: '',
+  viewMode: 'grid',
+  editId: null,
+  editTags: [],
+  curType: 'note',
+  revQueue: [],
+  revIdx: 0,
+};
+
+// ─────────────────────────────────────────────
+// STORAGE
+// ─────────────────────────────────────────────
+function save() {
+  localStorage.setItem('mv_items', JSON.stringify(S.items));
+  updateBadges();
+}
+function load() {
+  const raw = localStorage.getItem('mv_items');
+  if (raw) { S.items = JSON.parse(raw); return; }
+  // Seed data
+  const now = Date.now();
+  S.items = [
+    { id:'s1', type:'note', title:'费曼学习法', content:'费曼学习法是物理学家理查德·费曼提出的高效学习方法。\n\n核心原则：如果你真正理解了某样东西，你应该能用简单的语言向任何人解释它。\n\n四个步骤：\n1. 选择一个概念\n2. 用简单语言教给一个"新手"\n3. 找出解释中的漏洞，回到原始材料\n4. 回顾和简化，使用类比和简单词汇', tags:['学习方法','思维框架'], url:'', createdAt:now-86400000*5, reviewCount:2, nextReview:now-3600000, capsule:false, capsuleDate:null },
+    { id:'s2', type:'quote', title:'专注的力量', content:'"专注和简洁一直是我的箴言之一。简洁可以比复杂更难做到：你必须努力使你的思维变得清晰，才能使它变得简单。但这最终是值得的，因为一旦你到达那里，你可以移山。"\n\n—— 史蒂夫·乔布斯', tags:['产品思维','灵感'], url:'', createdAt:now-86400000*8, reviewCount:3, nextReview:now+86400000*2, capsule:false, capsuleDate:null },
+    { id:'s3', type:'link', title:'AARRR增长模型', content:'用户增长的五个核心指标框架：\n• Acquisition（获取）\n• Activation（激活）\n• Retention（留存）\n• Revenue（收入）\n• Referral（推荐）\n\n这是每位产品经理必须掌握的增长分析工具，帮助定位产品增长瓶颈。', tags:['产品','增长','框架'], url:'https://en.wikipedia.org/wiki/AARRR_framework', createdAt:now-86400000*2, reviewCount:1, nextReview:now-7200000, capsule:false, capsuleDate:null },
+    { id:'s4', type:'idea', title:'知识管理的本质是连接', content:'真正有价值的知识管理不是"收集"，而是"连接"。\n\n知识的价值在于它与其他知识的关联密度。孤立的知识点很容易遗忘，但当一条知识与5条其他知识产生连接时，它就变得牢固且有用。\n\n好的知识系统应该主动帮助用户发现：\n1. 新知识与已有知识的关联\n2. 不同领域知识的跨界融合\n3. 已有知识的组合创新', tags:['想法','知识管理'], url:'', createdAt:now-86400000*3, reviewCount:0, nextReview:now-1000, capsule:false, capsuleDate:null },
+    { id:'s5', type:'note', title:'OKR目标管理法', content:'OKR（Objectives and Key Results）是一套目标与关键结果设定方法。\n\nObjective（目标）：定性的、鼓舞人心的方向\nKey Results（关键结果）：可量化的、可验证的成果\n\n好的OKR特点：\n• 挑战性：完成60-70%即算优秀\n• 公开透明：全员可见\n• 季度更新：保持灵活性\n\n常见误区：将OKR当KPI用，导致目标保守化。', tags:['产品','管理','框架'], url:'', createdAt:now-86400000*1, reviewCount:0, nextReview:now+86400000, capsule:false, capsuleDate:null },
+    { id:'s6', type:'idea', title:'用户痛点分析的3WHY法', content:'当用户说"我想要一匹更快的马"时，背后真正的需求是"更快到达目的地"。\n\n3WHY法则：连续问3次"为什么"来挖掘用户真实需求：\n用户需求 → Why? → 行为动机 → Why? → 心理需求 → Why? → 核心价值观\n\n例：为什么要健身App？→ 想减肥 → 为什么减肥？→ 想更好看 → 为什么想更好看？→ 想提升自信/吸引力', tags:['产品','用户研究'], url:'', createdAt:now-86400000*4, reviewCount:1, nextReview:now+86400000*3, capsule:false, capsuleDate:null },
+  ];
+  save();
+}
+
+// ─────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────
+function navigate(page) {
+  S.page = page;
+  S.q = '';
+  S.selTags = [];
+  S.typeFilter = '';
+  document.querySelectorAll('.nav-item').forEach(el =>
+    el.classList.toggle('active', el.dataset.page === page)
+  );
+  renderPage();
+}
+function renderPage() {
+  const c = document.getElementById('mainContent');
+  if (S.page === 'home')    renderHome(c);
+  else if (S.page === 'search')  renderSearch(c);
+  else if (S.page === 'review')  renderReview(c);
+  else if (S.page === 'graph')   renderGraph(c);
+  else if (S.page === 'stats')   renderStats(c);
+  else if (S.page === 'capsule') renderCapsule(c);
+}
+
+// ─────────────────────────────────────────────
+// HOME
+// ─────────────────────────────────────────────
+function renderHome(c) {
+  const due = S.items.filter(i => !i.capsule && i.nextReview <= Date.now());
+  const allTags = getAllTags();
+  const filtered = getFiltered();
+
+  let h = `
+    <div class="page-header">
+      <h1 class="page-title">📚 我的知识库</h1>
+      <p class="page-subtitle">共收录 <strong>${S.items.length}</strong> 条知识，${allTags.length} 个标签 — 让学习沉淀为终身资产</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">📚</div>
+        <div class="stat-value">${S.items.length}</div>
+        <div class="stat-label">知识总数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏷️</div>
+        <div class="stat-value">${allTags.length}</div>
+        <div class="stat-label">标签数量</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔄</div>
+        <div class="stat-value">${due.length}</div>
+        <div class="stat-label">今日待回顾</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-value">${getStreak()}</div>
+        <div class="stat-label">连续学习天</div>
+      </div>
+    </div>
+  `;
+
+  if (due.length > 0) {
+    h += `<div class="review-banner" onclick="navigate('review')">
+      <div class="rb-label">📢 每日提醒</div>
+      <div class="rb-title">有 ${due.length} 条知识等待复习</div>
+      <div class="rb-sub">点击开始今日知识回顾，巩固记忆 →</div>
+    </div>`;
+  }
+
+  // Tag filter
+  if (allTags.length > 0) {
+    h += `<div class="tag-filter-row">
+      <span class="tfc ${S.selTags.length===0&&!S.typeFilter?'sel':''}" style="background:rgba(99,102,241,.1);color:#6366f1" onclick="clearFilters()">全部</span>
+    `;
+    allTags.forEach((tag, i) => {
+      const tc = TAG_COLORS[i % TAG_COLORS.length];
+      const active = S.selTags.includes(tag);
+      h += `<span class="tfc ${active?'sel':''}" style="background:${tc.bg};color:${tc.color}" onclick="toggleTag('${esc(tag)}')">${esc(tag)}</span>`;
+    });
+    h += `</div>`;
+  }
+
+  // Toolbar
+  h += `<div class="toolbar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input placeholder="搜索标题、内容、标签…" value="${esc(S.q)}" oninput="onQ(this.value)">
+    </div>
+    <div class="filter-chips">
+      ${Object.entries(TYPE).map(([k,v])=>`<span class="fchip ${S.typeFilter===k?'active':''}" onclick="toggleType('${k}')">${v.emoji} ${v.label}</span>`).join('')}
+    </div>
+    <div class="view-toggle">
+      <button class="${S.viewMode==='grid'?'active':''}" onclick="setView('grid')" title="网格">⊞</button>
+      <button class="${S.viewMode==='list'?'active':''}" onclick="setView('list')" title="列表">☰</button>
+    </div>
+  </div>`;
+
+  if (filtered.length === 0) {
+    h += `<div class="empty-state">
+      <div class="empty-icon">🌱</div>
+      <h3>${S.q||S.selTags.length||S.typeFilter ? '没有找到匹配的知识' : '知识库还是空的'}</h3>
+      <p>${S.q||S.selTags.length||S.typeFilter ? '试试其他关键词或筛选条件' : '点击「新增知识」开始记录第一条知识！'}</p>
+    </div>`;
+  } else {
+    h += `<div class="${S.viewMode==='grid'?'cards-grid':'cards-list'}">`;
+    filtered.forEach(item => { h += cardHTML(item); });
+    h += `</div>`;
+  }
+
+  c.innerHTML = h;
+}
+
+function cardHTML(item) {
+  const tc = TYPE[item.type];
+  const allTags = getAllTags();
+  const isDue = !item.capsule && item.nextReview <= Date.now();
+  const isCapsule = item.capsule && item.capsuleDate && new Date(item.capsuleDate) > new Date();
+  const tagsH = (item.tags||[]).map(tag => {
+    const i = allTags.indexOf(tag);
+    const c = TAG_COLORS[((i<0)?0:i) % TAG_COLORS.length];
+    return `<span class="k-tag" style="background:${c.bg};color:${c.color}">${esc(tag)}</span>`;
+  }).join('');
+  const d = new Date(item.createdAt);
+  const dateStr = `${d.getMonth()+1}/${d.getDate()}`;
+  const contentPreview = isCapsule ? '🔒 该知识胶囊尚未到达解锁日期…' : (item.content||'');
+
+  return `<div class="k-card" data-type="${item.type}" onclick="openDetail('${item.id}')">
+    ${isDue ? `<span class="due-badge">待复习</span>` : ''}
+    ${isCapsule ? `<span class="capsule-badge">⏰ 胶囊</span>` : ''}
+    <div class="k-card-hdr">
+      <span class="k-card-type" style="color:${tc.color}">${tc.emoji} ${tc.label}</span>
+      <div class="k-card-acts">
+        <button class="k-act" onclick="event.stopPropagation();editItem('${item.id}')" title="编辑">✏️</button>
+        <button class="k-act" onclick="event.stopPropagation();deleteItem('${item.id}')" title="删除">🗑️</button>
+      </div>
+    </div>
+    <div class="k-card-title">${esc(item.title)}</div>
+    <div class="k-card-content">${esc(contentPreview)}</div>
+    ${item.url&&!isCapsule ? `<a class="k-card-link" href="${item.url}" target="_blank" onclick="event.stopPropagation()">🔗 ${safeHost(item.url)}</a>` : ''}
+    <div class="k-card-ftr">
+      <div class="k-tags">${tagsH}</div>
+      <span class="k-date">${dateStr}</span>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// SEARCH
+// ─────────────────────────────────────────────
+function renderSearch(c) {
+  c.innerHTML = `
+    <div class="page-header">
+      <h1 class="page-title">🔍 搜索知识</h1>
+      <p class="page-subtitle">全文检索标题、内容与标签</p>
+    </div>
+    <div class="search-box" style="margin-bottom:24px">
+      <span class="search-icon" style="font-size:18px">🔍</span>
+      <input style="font-size:16px;padding:14px 16px 14px 46px" placeholder="输入关键词…" autofocus
+        value="${esc(S.q)}" oninput="onQ(this.value)">
+    </div>
+    <div id="searchResults"></div>
+  `;
+  renderSearchResults();
+}
+function renderSearchResults() {
+  const el = document.getElementById('searchResults');
+  if (!el) return;
+  if (!S.q.trim()) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">💬</div><h3>输入关键词开始搜索</h3><p>支持标题、内容、标签全文检索</p></div>`;
+    return;
+  }
+  const q = S.q.toLowerCase();
+  const found = S.items.filter(i =>
+    i.title.toLowerCase().includes(q) ||
+    (i.content||'').toLowerCase().includes(q) ||
+    (i.tags||[]).some(t => t.toLowerCase().includes(q))
+  );
+  if (!found.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">😔</div><h3>没有找到「${esc(S.q)}」相关知识</h3><p>换个关键词试试？</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div style="color:var(--text-3);font-size:13px;margin-bottom:12px">找到 ${found.length} 条相关知识</div>
+    <div class="cards-grid">${found.map(cardHTML).join('')}</div>`;
+}
+function onQ(v) {
+  S.q = v;
+  if (S.page==='home') renderPage();
+  else if (S.page==='search') renderSearchResults();
+}
+
+// ─────────────────────────────────────────────
+// REVIEW (Spaced Repetition)
+// ─────────────────────────────────────────────
+function renderReview(c) {
+  S.revQueue = S.items.filter(i => !i.capsule && i.nextReview <= Date.now());
+  S.revIdx = 0;
+  if (!S.revQueue.length) {
+    c.innerHTML = `<div class="page-header"><h1 class="page-title">🔄 知识回顾</h1><p class="page-subtitle">间隔重复法，将短期记忆转化为长期记忆</p></div>
+      <div class="rev-complete">
+        <div style="font-size:64px;margin-bottom:16px">🎉</div>
+        <h2 style="font-size:22px;font-weight:800;margin-bottom:8px;color:var(--text)">今日知识全部复习完啦！</h2>
+        <p style="color:var(--text-2);font-size:15px;margin-bottom:24px">继续保持，明天再来复习新的内容</p>
+        <button class="btn btn-primary" onclick="navigate('home')">返回知识库</button>
+      </div>`;
+    return;
+  }
+  renderRevCard(c);
+}
+function renderRevCard(c) {
+  if (S.revIdx >= S.revQueue.length) {
+    c.innerHTML = `<div class="rev-complete">
+      <div style="font-size:64px;margin-bottom:16px">🏆</div>
+      <h2 style="font-size:22px;font-weight:800;margin-bottom:8px;color:var(--text)">本轮复习完成！</h2>
+      <p style="color:var(--text-2);margin-bottom:8px">已复习 <strong>${S.revQueue.length}</strong> 条知识</p>
+      <p style="color:var(--text-3);font-size:13px;margin-bottom:24px">坚持每日回顾，知识将成为你的核心竞争力</p>
+      <button class="btn btn-primary" onclick="navigate('home')">返回知识库</button>
+    </div>`;
+    return;
+  }
+  const item = S.revQueue[S.revIdx];
+  const tc = TYPE[item.type];
+  const pct = Math.round(S.revIdx / S.revQueue.length * 100);
+  const allTags = getAllTags();
+  const tagsH = (item.tags||[]).map(tag => {
+    const i = allTags.indexOf(tag);
+    const col = TAG_COLORS[(i<0?0:i) % TAG_COLORS.length];
+    return `<span class="k-tag" style="background:${col.bg};color:${col.color};padding:4px 12px;font-size:12px">${esc(tag)}</span>`;
+  }).join('');
+
+  c.innerHTML = `
+    <div class="page-header">
+      <h1 class="page-title">🔄 知识回顾</h1>
+      <p class="page-subtitle">间隔重复法 · 将短期记忆转化为长期记忆</p>
+    </div>
+    <div class="review-wrap">
+      <div class="rev-prog">
+        <span style="font-size:13px;color:var(--text-2);font-weight:600">${S.revIdx+1}/${S.revQueue.length}</span>
+        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+        <span style="font-size:13px;color:var(--text-2)">${pct}%</span>
+      </div>
+      <div class="rev-card" id="revCard">
+        <div class="rev-type-icon">${tc.emoji}</div>
+        <div class="rev-type-label" style="color:${tc.color};background:${tc.bg}">${tc.label}</div>
+        <div class="rev-title">${esc(item.title)}</div>
+        <div class="rev-content">${esc(item.content||'')}</div>
+        ${item.url ? `<a href="${item.url}" target="_blank" style="margin-top:12px;font-size:13px;color:var(--accent);text-decoration:none">🔗 查看原文</a>` : ''}
+        <div class="rev-tags">${tagsH}</div>
+      </div>
+      <div style="text-align:center;font-size:13px;color:var(--text-3);margin-bottom:18px">
+        📖 已复习 ${item.reviewCount||0} 次 · 这条知识你掌握了吗？
+      </div>
+      <div class="rev-actions">
+        <button class="rbtn rbtn-skip" onclick="revSkip()">⏭ 跳过</button>
+        <button class="rbtn rbtn-hard" onclick="revResult('hard')">😓 还需努力 <small style="opacity:.7;font-size:11px;display:block">明天再看</small></button>
+        <button class="rbtn rbtn-good" onclick="revResult('good')">✅ 已掌握 <small style="opacity:.7;font-size:11px;display:block">3天后复习</small></button>
+      </div>
+    </div>`;
+}
+function revResult(r) {
+  const item = S.revQueue[S.revIdx];
+  const idx = S.items.findIndex(i => i.id === item.id);
+  if (idx !== -1) {
+    S.items[idx].reviewCount = (S.items[idx].reviewCount||0) + 1;
+    S.items[idx].nextReview = Date.now() + (r==='good' ? 3 : 1) * 86400000;
+    save();
+  }
+  const card = document.getElementById('revCard');
+  if (card) {
+    card.style.transform = r==='good' ? 'translateX(80px) rotate(5deg)' : 'translateX(-80px) rotate(-5deg)';
+    card.style.opacity = '0';
+  }
+  S.revIdx++;
+  setTimeout(() => renderRevCard(document.getElementById('mainContent')), 320);
+}
+function revSkip() {
+  S.revIdx++;
+  renderRevCard(document.getElementById('mainContent'));
+}
+
+// ─────────────────────────────────────────────
+// KNOWLEDGE GRAPH
+// ─────────────────────────────────────────────
+function renderGraph(c) {
+  c.innerHTML = `
+    <div class="page-header">
+      <h1 class="page-title">🌐 知识图谱</h1>
+      <p class="page-subtitle">可视化知识间的关联，发现隐藏的知识连接</p>
+    </div>
+    <div style="background:var(--surface);border-radius:var(--radius);padding:16px 20px;margin-bottom:14px;box-shadow:var(--shadow)">
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:10px">节点代表知识条目（颜色=类型），拥有相同标签的知识之间会产生连线。<strong style="color:var(--primary)">点击节点</strong>可查看详情。</p>
+      <div class="graph-legend">
+        ${Object.entries(TYPE).map(([k,v])=>`<div class="gl-item"><div style="width:12px;height:12px;border-radius:50%;background:${v.color}"></div>${v.emoji} ${v.label}</div>`).join('')}
+      </div>
+    </div>
+    <canvas id="graphCanvas" height="520"></canvas>`;
+  requestAnimationFrame(drawGraph);
+}
+function drawGraph() {
+  const canvas = document.getElementById('graphCanvas');
+  if (!canvas) return;
+  const W = canvas.parentElement.clientWidth - 2;
+  const H = 520;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0,0,W,H);
+
+  const items = S.items;
+  if (!items.length) {
+    ctx.fillStyle='#94a3b8'; ctx.font='16px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('暂无知识，请先添加几条吧~', W/2, H/2); return;
+  }
+
+  // Layout
+  const nodes = items.map((item, i) => {
+    const ang = (i / items.length) * Math.PI * 2 - Math.PI/2;
+    const r = Math.min(W,H) * 0.32;
+    const jx = (Math.random()-.5)*50, jy = (Math.random()-.5)*50;
+    return { id:item.id, x:W/2 + r*Math.cos(ang)+jx, y:H/2 + r*Math.sin(ang)+jy, item };
+  });
+
+  // Edges
+  const edges = [];
+  for (let i=0;i<nodes.length;i++) for (let j=i+1;j<nodes.length;j++) {
+    const shared = (nodes[i].item.tags||[]).filter(t=>(nodes[j].item.tags||[]).includes(t));
+    if (shared.length) edges.push({a:nodes[i],b:nodes[j],w:shared.length,tags:shared});
+  }
+
+  // Draw edges
+  edges.forEach(e => {
+    ctx.beginPath();
+    ctx.moveTo(e.a.x, e.a.y);
+    ctx.lineTo(e.b.x, e.b.y);
+    ctx.strokeStyle = `rgba(99,102,241,${Math.min(0.08 + e.w*0.07, 0.35)})`;
+    ctx.lineWidth = e.w + 0.5;
+    ctx.stroke();
+  });
+
+  // Draw nodes
+  nodes.forEach(node => {
+    const tc = TYPE[node.item.type];
+    const R = 26;
+    ctx.shadowColor = tc.color; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(node.x, node.y, R, 0, Math.PI*2);
+    ctx.fillStyle = tc.bg||'rgba(99,102,241,.1)'; ctx.fill();
+    ctx.strokeStyle = tc.color; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.font='16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(tc.emoji, node.x, node.y);
+    const label = node.item.title.length>8 ? node.item.title.slice(0,8)+'…' : node.item.title;
+    ctx.font='11px -apple-system,sans-serif'; ctx.fillStyle='#1e293b';
+    ctx.fillText(label, node.x, node.y+R+13);
+  });
+
+  canvas.onclick = e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    nodes.forEach(n => { if(Math.hypot(mx-n.x,my-n.y)<30) openDetail(n.id); });
+  };
+}
+
+// ─────────────────────────────────────────────
+// STATS
+// ─────────────────────────────────────────────
+function renderStats(c) {
+  const byType = { note:0, link:0, quote:0, idea:0 };
+  S.items.forEach(i => byType[i.type]=(byType[i.type]||0)+1);
+  const allTagMap = {};
+  S.items.forEach(item => (item.tags||[]).forEach(t => allTagMap[t]=(allTagMap[t]||0)+1));
+  const topTags = Object.entries(allTagMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const totalReviews = S.items.reduce((s,i)=>s+(i.reviewCount||0),0);
+
+  c.innerHTML = `
+    <div class="page-header">
+      <h1 class="page-title">📊 学习统计</h1>
+      <p class="page-subtitle">数据驱动你的知识积累，保持持续学习的习惯</p>
+    </div>
+    <div class="stats-row" style="margin-bottom:20px">
+      ${Object.entries(TYPE).map(([k,v])=>`
+      <div class="stat-card">
+        <div class="stat-icon">${v.emoji}</div>
+        <div class="stat-value" style="color:${v.color}">${byType[k]||0}</div>
+        <div class="stat-label">${v.label}</div>
+      </div>`).join('')}
+    </div>
+    <div class="stats-grid">
+      <div class="sw">
+        <div class="sw-title">📊 知识类型分布</div>
+        <div class="donut-wrap">
+          <canvas id="donut" width="120" height="120" style="flex-shrink:0"></canvas>
+          <div>${Object.entries(TYPE).map(([k,v])=>`
+            <div class="legend-item">
+              <div class="legend-dot" style="background:${v.color}"></div>
+              <span style="flex:1">${v.label}</span>
+              <strong>${byType[k]||0}</strong>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="sw">
+        <div class="sw-title">🏷️ 热门标签 Top ${Math.min(8,topTags.length)}</div>
+        ${topTags.length===0 ? '<p style="color:var(--text-3);font-size:13px">还没有标签哦</p>' :
+          topTags.map(([tag,cnt])=>`
+          <div style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+              <span>${esc(tag)}</span><span style="color:var(--text-3)">${cnt}</span>
+            </div>
+            <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:${Math.round(cnt/topTags[0][1]*100)}%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:3px"></div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div class="sw" style="grid-column:1/-1">
+        <div class="sw-title">📅 近91天学习热力图（共 ${totalReviews} 次复习）</div>
+        <div class="heatmap" id="heatmap"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--text-3)">
+          少&nbsp;
+          <div class="hm-cell"></div>
+          <div class="hm-cell l1"></div>
+          <div class="hm-cell l2"></div>
+          <div class="hm-cell l3"></div>
+          <div class="hm-cell l4"></div>
+          &nbsp;多
+        </div>
+      </div>
+    </div>`;
+  requestAnimationFrame(() => { drawDonut(); drawHeatmap(); });
+}
+function drawDonut() {
+  const canvas = document.getElementById('donut'); if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const counts = [S.items.filter(i=>i.type==='note').length, S.items.filter(i=>i.type==='link').length, S.items.filter(i=>i.type==='quote').length, S.items.filter(i=>i.type==='idea').length];
+  const colors = ['#6366f1','#06b6d4','#f59e0b','#10b981'];
+  const total = counts.reduce((a,b)=>a+b,0);
+  if (!total) return;
+  let start = -Math.PI/2;
+  counts.forEach((v,i)=>{
+    const ang = (v/total)*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(60,60); ctx.arc(60,60,52,start,start+ang); ctx.closePath();
+    ctx.fillStyle=colors[i]; ctx.fill(); start+=ang;
+  });
+  ctx.beginPath(); ctx.arc(60,60,32,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+  ctx.fillStyle='#1e293b'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(total,60,60);
+}
+function drawHeatmap() {
+  const el = document.getElementById('heatmap'); if (!el) return;
+  const days = 91, today = new Date();
+  const cells = [];
+  for (let i=days-1;i>=0;i--) {
+    const d = new Date(today); d.setDate(d.getDate()-i);
+    const s = new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+    const cnt = S.items.filter(item=>item.createdAt>=s&&item.createdAt<s+86400000).length;
+    const lvl = cnt===0?0:cnt===1?1:cnt<=3?2:cnt<=5?3:4;
+    cells.push(`<div class="hm-cell l${lvl}" title="${d.getMonth()+1}/${d.getDate()} · ${cnt}条"></div>`);
+  }
+  el.innerHTML = cells.join('');
+}
+
+// ─────────────────────────────────────────────
+// CAPSULE PAGE
+// ─────────────────────────────────────────────
+function renderCapsule(c) {
+  const capsules = S.items.filter(i => i.capsule && i.capsuleDate);
+  const locked = capsules.filter(i => new Date(i.capsuleDate) > new Date());
+  const unlocked = capsules.filter(i => new Date(i.capsuleDate) <= new Date());
+
+  c.innerHTML = `
+    <div class="page-header">
+      <h1 class="page-title">⏰ 知识胶囊</h1>
+      <p class="page-subtitle">封存知识，在未来某天重新开启，给未来的自己一份惊喜</p>
+    </div>
+    <div class="capsule-promo">
+      <div class="cp-label">💡 功能说明</div>
+      <div class="cp-title">给未来的自己一封信</div>
+      <div class="cp-sub">选择一个未来的日期，把你当下的想法和知识封存起来。到期后解锁，回顾那时的自己。</div>
+    </div>
+
+    ${unlocked.length>0 ? `
+    <div class="sec-title">🔓 已解锁胶囊（${unlocked.length}个）</div>
+    <div class="cards-grid" style="margin-bottom:24px">
+      ${unlocked.map(i=>cardHTML(i)).join('')}
+    </div>` : ''}
+
+    ${locked.length>0 ? `
+    <div class="sec-title">🔒 待解锁胶囊（${locked.length}个）</div>
+    <div class="cards-grid">
+      ${locked.map(i=>cardHTML(i)).join('')}
+    </div>` : ''}
+
+    ${capsules.length===0 ? `
+    <div class="empty-state">
+      <div class="empty-icon">⏰</div>
+      <h3>还没有知识胶囊</h3>
+      <p>新增知识时勾选「设为知识胶囊」，选择解锁日期即可创建</p>
+      <button class="btn btn-primary" style="margin-top:20px" onclick="openAddModal()">创建第一个胶囊</button>
+    </div>` : ''}
+  `;
+}
+
+// ─────────────────────────────────────────────
+// DETAIL MODAL
+// ─────────────────────────────────────────────
+function openDetail(id) {
+  const item = S.items.find(i=>i.id===id); if (!item) return;
+  const tc = TYPE[item.type];
+  const allTags = getAllTags();
+  const isCapsule = item.capsule && item.capsuleDate && new Date(item.capsuleDate) > new Date();
+  const tagsH = (item.tags||[]).map(tag=>{
+    const i=allTags.indexOf(tag), c=TAG_COLORS[(i<0?0:i)%TAG_COLORS.length];
+    return `<span class="k-tag" style="background:${c.bg};color:${c.color};padding:4px 12px;font-size:13px">${esc(tag)}</span>`;
+  }).join('');
+  const related = S.items.filter(i=>i.id!==id&&(i.tags||[]).some(t=>(item.tags||[]).includes(t))).slice(0,3);
+
+  document.getElementById('detailTitle').innerHTML = `${tc.emoji} ${esc(item.title)}`;
+  document.getElementById('detailBody').innerHTML = `
+    <div style="margin-bottom:16px">
+      <span style="font-size:12px;font-weight:700;color:${tc.color};background:${tc.bg};padding:4px 12px;border-radius:6px;text-transform:uppercase;letter-spacing:.05em">${tc.label}</span>
+      ${isCapsule ? `<span style="font-size:12px;font-weight:700;background:#312e81;color:#c4b5fd;padding:4px 12px;border-radius:6px;margin-left:6px">⏰ 胶囊锁定中</span>` : ''}
+    </div>
+    ${isCapsule
+      ? `<div style="text-align:center;padding:40px;color:var(--text-3)"><div style="font-size:48px;margin-bottom:12px">🔒</div><p style="font-size:15px">该知识胶囊将在 <strong style="color:var(--primary)">${item.capsuleDate}</strong> 解锁</p><p style="font-size:13px;margin-top:8px">耐心等待，未来的你会感谢现在的自己</p></div>`
+      : `<div class="detail-content">${esc(item.content||'（无内容）')}</div>`
+    }
+    ${item.url&&!isCapsule ? `<a href="${item.url}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--accent);margin-top:12px;text-decoration:none;word-break:break-all">🔗 ${esc(item.url)}</a>` : ''}
+    ${tagsH ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px">${tagsH}</div>` : ''}
+    <div class="detail-meta">
+      <div class="dm-item"><strong>📅 创建时间</strong>${new Date(item.createdAt).toLocaleDateString('zh-CN')}</div>
+      <div class="dm-item"><strong>🔄 已复习</strong>${item.reviewCount||0} 次</div>
+      <div class="dm-item"><strong>⏰ 下次复习</strong>${new Date(item.nextReview).toLocaleDateString('zh-CN')}</div>
+      ${item.capsule&&item.capsuleDate ? `<div class="dm-item"><strong>🔒 解锁日期</strong>${item.capsuleDate}</div>` : ''}
+    </div>
+    ${related.length>0 ? `
+    <div style="margin-top:20px">
+      <div class="sec-title">🔗 相关知识</div>
+      <div class="related-list">
+        ${related.map(r=>`
+        <div class="rel-item" onclick="closeModal('detailModal');setTimeout(()=>openDetail('${r.id}'),220)">
+          <span style="font-size:18px">${TYPE[r.type].emoji}</span>
+          <span style="flex:1;font-weight:600">${esc(r.title)}</span>
+          <span style="font-size:11px;color:var(--text-3)">${(r.tags||[]).filter(t=>(item.tags||[]).includes(t)).join('·')}</span>
+        </div>`).join('')}
+      </div>
+    </div>` : ''}
+  `;
+  document.getElementById('detailEditBtn').onclick = () => { closeModal('detailModal'); editItem(id); };
+  openModal('detailModal');
+}
+
+// ─────────────────────────────────────────────
+// ADD / EDIT MODAL
+// ─────────────────────────────────────────────
+function openAddModal() {
+  S.editId = null; S.editTags = []; S.curType = 'note';
+  document.getElementById('modalTitle').textContent = '✨ 新增知识';
+  document.getElementById('itemTitle').value = '';
+  document.getElementById('itemContent').value = '';
+  document.getElementById('itemLink').value = '';
+  document.getElementById('capsuleMode').checked = false;
+  document.getElementById('capsuleOptions').style.display = 'none';
+  document.getElementById('capsuleDate').value = '';
+  selectType('note');
+  renderTagPills();
+  openModal('editModal');
+  setTimeout(()=>document.getElementById('itemTitle').focus(),100);
+}
+function editItem(id) {
+  const item = S.items.find(i=>i.id===id); if (!item) return;
+  S.editId = id; S.editTags = [...(item.tags||[])]; S.curType = item.type;
+  document.getElementById('modalTitle').textContent = '✏️ 编辑知识';
+  document.getElementById('itemTitle').value = item.title;
+  document.getElementById('itemContent').value = item.content||'';
+  document.getElementById('itemLink').value = item.url||'';
+  document.getElementById('capsuleMode').checked = !!item.capsule;
+  document.getElementById('capsuleOptions').style.display = item.capsule ? 'block' : 'none';
+  document.getElementById('capsuleDate').value = item.capsuleDate||'';
+  selectType(item.type);
+  renderTagPills();
+  openModal('editModal');
+}
+function selectType(type) {
+  S.curType = type;
+  document.querySelectorAll('.t-opt').forEach(el=>el.classList.toggle('sel', el.dataset.type===type));
+  document.getElementById('linkGroup').style.display = type==='link'?'block':'none';
+}
+function toggleCapsule() {
+  document.getElementById('capsuleOptions').style.display = document.getElementById('capsuleMode').checked ? 'block' : 'none';
+}
+function handleTagInput(e) {
+  if (e.key==='Enter'||e.key===',') {
+    e.preventDefault();
+    const v = e.target.value.trim();
+    if (v && !S.editTags.includes(v)) { S.editTags.push(v); renderTagPills(); }
+    e.target.value = '';
+  }
+}
+function renderTagPills() {
+  const wrap = document.getElementById('tagWrap');
+  const input = document.getElementById('tagInput');
+  wrap.innerHTML = '';
+  S.editTags.forEach(tag => {
+    const p = document.createElement('div'); p.className='t-pill';
+    p.innerHTML = `${esc(tag)} <button onclick="removeTag('${esc(tag)}')">×</button>`;
+    wrap.appendChild(p);
+  });
+  wrap.appendChild(input);
+  input.placeholder = S.editTags.length ? '' : '输入标签后按回车…';
+}
+function removeTag(tag) { S.editTags=S.editTags.filter(t=>t!==tag); renderTagPills(); }
+function saveItem() {
+  const title = document.getElementById('itemTitle').value.trim();
+  if (!title) { toast('⚠️ 请输入标题！'); return; }
+  const isEdit = !!S.editId;
+  const orig = isEdit ? S.items.find(i=>i.id===S.editId) : null;
+  const item = {
+    id: S.editId || `mv_${Date.now()}`,
+    type: S.curType,
+    title,
+    content: document.getElementById('itemContent').value.trim(),
+    url: document.getElementById('itemLink').value.trim(),
+    tags: [...S.editTags],
+    createdAt: orig ? orig.createdAt : Date.now(),
+    reviewCount: orig ? orig.reviewCount : 0,
+    nextReview: orig ? orig.nextReview : Date.now() + 86400000,
+    capsule: document.getElementById('capsuleMode').checked,
+    capsuleDate: document.getElementById('capsuleDate').value || null,
+  };
+  if (isEdit) { const idx=S.items.findIndex(i=>i.id===S.editId); S.items[idx]=item; toast('✅ 知识已更新！'); }
+  else { S.items.unshift(item); toast('✅ 知识已保存！'); }
+  save(); closeModal('editModal'); renderPage();
+}
+function deleteItem(id) {
+  if (!confirm('确定删除这条知识吗？')) return;
+  S.items = S.items.filter(i=>i.id!==id);
+  save(); renderPage(); toast('🗑️ 已删除');
+}
+
+// ─────────────────────────────────────────────
+// MODAL HELPERS
+// ─────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function handleModalBg(e, id) { if (e.target===e.currentTarget) closeModal(id); }
+
+// ─────────────────────────────────────────────
+// FILTER HELPERS
+// ─────────────────────────────────────────────
+function getAllTags() {
+  const s = new Set();
+  S.items.forEach(i=>(i.tags||[]).forEach(t=>s.add(t)));
+  return [...s];
+}
+function getFiltered() {
+  let items = [...S.items];
+  if (S.q) { const q=S.q.toLowerCase(); items=items.filter(i=>i.title.toLowerCase().includes(q)||(i.content||'').toLowerCase().includes(q)||(i.tags||[]).some(t=>t.toLowerCase().includes(q))); }
+  if (S.selTags.length) items=items.filter(i=>S.selTags.every(t=>(i.tags||[]).includes(t)));
+  if (S.typeFilter) items=items.filter(i=>i.type===S.typeFilter);
+  return items;
+}
+function toggleTag(tag) {
+  const idx=S.selTags.indexOf(tag);
+  if (idx>=0) S.selTags.splice(idx,1); else S.selTags.push(tag);
+  renderPage();
+}
+function toggleType(type) { S.typeFilter=S.typeFilter===type?'':type; renderPage(); }
+function clearFilters() { S.selTags=[]; S.typeFilter=''; S.q=''; renderPage(); }
+function setView(m) { S.viewMode=m; renderPage(); }
+
+// ─────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────
+function getStreak() {
+  const days=new Set();
+  S.items.forEach(i=>{const d=new Date(i.createdAt);days.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);});
+  return Math.min(days.size,30);
+}
+function updateBadges() {
+  const tb=document.getElementById('totalBadge'), rb=document.getElementById('reviewBadge');
+  if(tb) tb.textContent=S.items.length;
+  if(rb) rb.textContent=S.items.filter(i=>!i.capsule&&i.nextReview<=Date.now()).length;
+}
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function safeHost(url) { try{ return new URL(url).hostname; }catch(e){ return url.slice(0,30); } }
+function toast(msg) {
+  const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+load();
+updateBadges();
+renderPage();
+</script>
+</body>
+</html>
